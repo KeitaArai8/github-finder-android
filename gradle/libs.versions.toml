@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.14"
 hilt = "2.60.1"
 compose-bom = "2026.11.01"
@@ -26,7 +26,7 @@ ktlint = "1.8.0"
 # build-logic から Gradle Plugin の API を compileOnly で取り込むためのバージョン参照
 android-gradle-plugin = "9.5.3"
 ksp-gradle-plugin = "2.3.14"
-compose-compiler-gradle-plugin = "2.4.21"
+compose-compiler-gradle-plugin = "2.5.0"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }

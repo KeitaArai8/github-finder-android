@@ -19,6 +19,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -98,6 +102,14 @@ internal fun SearchScreen(
 ) {
     val snackBarHostState = remember { SnackbarHostState() }
 
+    // 入力欄の文字列は TextFieldState が持ち、変更を ViewModel へ伝える。
+    // uiState.searchQuery は初期値にだけ使い、入力欄へは書き戻さないため、画面側で検索語を変えるときは queryState を書き換える。
+    val queryState = rememberTextFieldState(initialText = uiState.searchQuery)
+    val currentOnQueryChange by rememberUpdatedState(onQueryChange)
+    LaunchedEffect(queryState) {
+        snapshotFlow { queryState.text.toString() }.collect { currentOnQueryChange(it) }
+    }
+
     // 通知キューの先頭を 1 件ずつ SnackBar に出し、表示し終えたら onUserMessageShown で消す。
     // 先頭の ID をキーにするので、表示中に後ろへ通知が積まれても前の SnackBar は途切れず、順番に表示される。
     val currentMessage = userMessages.firstOrNull()
@@ -115,18 +127,17 @@ internal fun SearchScreen(
     Box(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
         Column(modifier = Modifier.fillMaxSize()) {
             TextField(
-                value = uiState.searchQuery,
-                onValueChange = onQueryChange,
+                state = queryState,
                 placeholder = { Text(stringResource(R.string.search_placeholder)) },
                 leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                 trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { onQueryChange("") }) {
+                    if (queryState.text.isNotEmpty()) {
+                        IconButton(onClick = { queryState.clearText() }) {
                             Icon(AppIcons.Close, contentDescription = stringResource(R.string.search_a11y_clear))
                         }
                     }
                 },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -150,7 +161,10 @@ internal fun SearchScreen(
                     } else {
                         SearchHistoryList(
                             history = state.history,
-                            onSelect = onSelectHistory,
+                            onSelect = { query ->
+                                queryState.setTextAndPlaceCursorAtEnd(query)
+                                onSelectHistory(query)
+                            },
                             onRemove = onRemoveHistory,
                             onClearAll = onClearHistory,
                         )

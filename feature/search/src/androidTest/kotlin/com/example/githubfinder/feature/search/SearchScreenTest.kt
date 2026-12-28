@@ -1,11 +1,12 @@
 /*
  * Abstract:
  * SearchScreen の主要ユーザージャーニーをCompose UI Testで検証する。
- * 初期表示 / クエリ入力→結果表示 / クリアボタンでIdle復帰 の3シナリオをカバー。
+ * 初期表示 / クエリ入力→結果表示 / クリアボタンでIdle復帰 / 履歴選択と復元時の入力欄 をカバー。
  */
 
 package com.example.githubfinder.feature.search
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -140,14 +141,66 @@ class SearchScreenTest {
         composeTestRule.onNodeWithText(historyTitle).assertIsDisplayed()
     }
 
+    @Test
+    fun 履歴を選ぶと入力欄に検索語が入り検索される() {
+        // Arrange: 履歴に "kotlin" があり、1 件ヒットする Fake 検索結果で SearchRoute を表示
+        val repo = GitHubRepo(
+            id = 1,
+            fullName = "kotlin/kotlinx.coroutines",
+            description = null,
+            starCount = 0,
+            language = null,
+            ownerAvatarURL = null,
+        )
+        val searchRepo = FakeSearchRepository().apply {
+            searchResult = Result.success(
+                SearchResult(totalCount = 1, items = listOf(repo), hasNextPage = false),
+            )
+        }
+        val viewModel = makeViewModel(
+            searchRepo = searchRepo,
+            searchHistory = FakeSearchHistoryRepository().apply { setHistoryForTest(listOf("kotlin")) },
+        )
+        composeTestRule.setContent {
+            SearchRoute(viewModel = viewModel)
+        }
+
+        // Act: 履歴の "kotlin" をタップし、検索結果が出るまで待機
+        composeTestRule.waitUntil(timeoutMillis = 3000) {
+            composeTestRule.onAllNodesWithText("kotlin").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithText("kotlin").performClick()
+        composeTestRule.waitUntil(timeoutMillis = 3000) {
+            composeTestRule.onAllNodesWithText("kotlin/kotlinx.coroutines").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        // Assert: 入力欄に選んだ検索語が入っている
+        composeTestRule.onNode(hasSetTextAction()).assert(hasText("kotlin"))
+    }
+
+    @Test
+    fun 保存済みの検索語が入力欄に復元される() {
+        // Arrange: プロセス死後の復元を想定し、query="kotlin" を持つ SavedStateHandle で作った ViewModel
+        val viewModel = makeViewModel(savedStateHandle = SavedStateHandle(mapOf("query" to "kotlin")))
+
+        // Act: SearchRoute を表示する
+        composeTestRule.setContent {
+            SearchRoute(viewModel = viewModel)
+        }
+
+        // Assert: 入力欄に保存済みの検索語が入っている
+        composeTestRule.onNode(hasSetTextAction()).assert(hasText("kotlin"))
+    }
+
     private fun makeViewModel(
         searchRepo: FakeSearchRepository = FakeSearchRepository(),
         favoriteRepo: FakeFavoriteRepository = FakeFavoriteRepository(),
         searchHistory: FakeSearchHistoryRepository = FakeSearchHistoryRepository(),
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ): SearchViewModel = SearchViewModel(
         searchRepository = searchRepo,
         favoriteStore = FavoriteStore(favoriteRepo, CoroutineScope(Dispatchers.Default)),
         searchHistoryRepository = searchHistory,
-        savedStateHandle = SavedStateHandle(),
+        savedStateHandle = savedStateHandle,
     )
 }

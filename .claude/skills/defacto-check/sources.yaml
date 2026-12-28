@@ -1,19 +1,8 @@
 # Android defacto reference sources for github-finder-android.
 # 追従規則（3 層）と基準線は doc/de-facto-standard-design (2026).md。
 #
-# type:
-#   web_doc          - Web ドキュメント。WebFetch で内容差分検出
-#   github_releases  - GitHub Releases。`gh api repos/{owner}/{repo}/releases/latest` で latest tag 検出
-#   github_commits   - 任意ブランチの commits。`gh api repos/{owner}/{repo}/commits` で latest SHA 検出
-#
-# role (3 層ルール):
-#   design      - 公式アーキテクチャガイドと公式サンプル (Now in Android)。設計移行 (Nav2→Nav3 等) の根拠になりうる
-#   version     - Google 所有ライブラリ・ツールチェーンのリリースノート。バージョン bump / compileSdk・targetSdk / deprecation を駆動
-#   third-party - Google 以外の OSS (Coil, Retrofit, OkHttp, Turbine)。本 repo は NiA の採用に追従するため、
-#                 各ライブラリのリリースではなく NiA の version catalog 経由で監視する
-#
-# noise_filter.keywords:
-#   検出対象として注目するキーワード。空配列なら全変化を報告。
+# 各項目の使い方は SKILL.md にある。
+# Compose BOM の対応表は、バージョンの更新を Dependabot が知らせるため、ここでは調べない。
 
 sources:
   # ===== role: design — 公式ガイド =====
@@ -24,7 +13,7 @@ sources:
     type: web_doc
     role: design
     noise_filter:
-      keywords: [recommended, deprecated, newer, UDF, "state holder", ViewModel]
+      keywords: [recommended, deprecat, newer, UDF, "state holder", ViewModel]
 
   - id: android-ui-events
     name: UI Events (UI layer guide)
@@ -32,7 +21,7 @@ sources:
     type: web_doc
     role: design
     noise_filter:
-      keywords: [event, Channel, "UI state", deprecated, recommended, "one-off"]
+      keywords: [event, Channel, "UI state", deprecat, recommended, "one-off"]
 
   - id: android-compose-state
     name: Managing state in Compose
@@ -40,7 +29,7 @@ sources:
     type: web_doc
     role: design
     noise_filter:
-      keywords: [State, MutableState, derivedStateOf, deprecated, "state hoisting"]
+      keywords: [State, MutableState, derivedStateOf, deprecat, "state hoisting"]
 
   # ===== role: design — 公式サンプル (Now in Android) =====
 
@@ -51,7 +40,7 @@ sources:
     branch: main
     role: design
     noise_filter:
-      keywords: ["Navigation", "Coil", "Hilt", "Metro", "Room", "compileSdk", "targetSdk", "Kotlin", "AGP", "bump", "Update"]
+      keywords: ["Navigation", "Coil", "Hilt", "Metro", "Room", "compileSdk", "targetSdk", "Kotlin", "AGP", bump, Update, Upgrade]
 
   - id: nia-version-catalog
     name: Now in Android gradle/libs.versions.toml
@@ -77,7 +66,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: [stable, "compileSdk", "Gradle", deprecated, removed, "built-in Kotlin"]
+      keywords: ["API level", "Gradle", deprecat, remov, "built-in Kotlin"]
 
   - id: agp-built-in-kotlin
     name: Migrate to built-in Kotlin (AGP 9/10 timeline)
@@ -85,7 +74,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: ["AGP 10", "AGP 9", kapt, "builtInKotlin", removed, deprecated]
+      keywords: ["AGP 10", "AGP 9", kapt, "builtInKotlin", remov, deprecat]
 
   - id: androidx-compose-ui
     name: Compose UI releases
@@ -93,7 +82,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: [Stable, "Release Candidate", deprecated, removed, "API change"]
+      keywords: [Stable, "Release Candidate", deprecat, remov, "API change"]
 
   - id: androidx-compose-material3
     name: Compose Material 3 releases
@@ -101,7 +90,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: [Stable, "Release Candidate", deprecated, removed, "API change"]
+      keywords: [Stable, "Release Candidate", deprecat, remov, "API change"]
 
   - id: androidx-navigation3
     name: Navigation 3 releases
@@ -109,7 +98,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: [Stable, "Release Candidate", deprecated, removed, "API change"]
+      keywords: [Stable, "Release Candidate", deprecat, remov, "API change"]
 
   - id: androidx-navigation
     name: Navigation (Nav2) releases
@@ -117,7 +106,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: [Stable, deprecated, removed, "API change", "Navigation 3"]
+      keywords: [Stable, deprecat, remov, "API change", "Navigation 3"]
 
   - id: androidx-room
     name: Room releases
@@ -125,7 +114,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: [Stable, "Release Candidate", deprecated, removed, "API change", KSP, KMP]
+      keywords: [Stable, "Release Candidate", deprecat, remov, "API change", KSP, KMP]
 
   - id: androidx-glance
     name: Glance releases
@@ -133,7 +122,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: [Stable, "Release Candidate", deprecated, removed, "API change"]
+      keywords: [Stable, "Release Candidate", deprecat, remov, "API change"]
 
   - id: androidx-lifecycle
     name: Lifecycle releases
@@ -141,7 +130,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: [Stable, "Release Candidate", deprecated, removed, "API change"]
+      keywords: [Stable, "Release Candidate", deprecat, remov, "API change"]
 
   - id: androidx-datastore
     name: DataStore releases
@@ -149,15 +138,7 @@ sources:
     type: web_doc
     role: version
     noise_filter:
-      keywords: [Stable, "Release Candidate", deprecated, removed, "API change"]
-
-  - id: compose-bom-mapping
-    name: Compose BOM to library version mapping
-    url: https://developer.android.com/jetpack/compose/bom/bom-mapping
-    type: web_doc
-    role: version
-    noise_filter:
-      keywords: []
+      keywords: [Stable, "Release Candidate", deprecat, remov, "API change"]
 
   - id: kotlin-releases
     name: Kotlin release schedule and compatibility
@@ -173,7 +154,7 @@ sources:
     type: github_releases
     role: version
     noise_filter:
-      keywords: [breaking, deprecated, "Kotlin 2", "KSP2"]
+      keywords: [breaking, deprecat, "Kotlin 2", "KSP2"]
 
   - id: dagger-hilt
     name: Dagger / Hilt Releases
@@ -202,8 +183,3 @@ sources:
     role: third-party
     noise_filter:
       keywords: ["coil", "retrofit", "okhttp", "turbine"]
-
-# Issue 出力用の repo 設定。
-# `git remote get-url origin` から自動検出するが、上書きしたい場合はここで指定。
-repo_override:
-  github: null   # null なら git remote から自動検出 (推奨)

@@ -63,5 +63,11 @@ vcs.xml
 
 # Local secrets
 .env
-.env.local
+.env.*
 secrets.properties
+*.pem
+*.p12
+*.key
+
+# Kotlin compiler session files
+.kotlin/

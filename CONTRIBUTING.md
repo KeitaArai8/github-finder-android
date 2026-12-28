@@ -100,10 +100,7 @@ Closes #42
 
 ## テスト
 
-- ViewModel を変更する場合は **対応するテストを必ず追加・更新**
-- Data 層（Repository / DataSource）変更時も同様
-- **Fake 注入** パターンで Hilt を bypass。複数モジュールで使う Fake（`FakeFavoriteRepository` 等）は `:core:testing` に置き、そのモジュールだけで使う Fake は各モジュールの `src/test/` 配下に置く
-- AAA パターン（`// Arrange:` / `// Act:` / `// Assert:`）のコメントを各テストに明記
+ViewModel と Data 層（Repository / DataSource）の挙動を変更する PR には、対応するテストの追加・更新が必要です。書き方は [.claude/rules/testing.md](./.claude/rules/testing.md) にまとめています。
 
 ### テスト実行
 
@@ -117,6 +114,10 @@ Closes #42
 
 新規 Composable を追加する場合、可能な限り `@Preview` を追加してください。stateful な Screen は内部の stateless Composable（`RowContent` 等）に対して Preview を作成するのが推奨パターンです。
 
+## Claude Code を使う
+
+構成と日々の流れは、iOS（TCA 版）の [Claude Code の使い方](https://github.com/KeitaArai8/github-finder-ios-tca/blob/main/docs/claude-code.md) を参照してください。アプリの動作は `verify` スキルで確かめます。
+
 ## PR の送付
 
 1. フォークしたリポジトリに push
@@ -128,7 +129,7 @@ Closes #42
 ### マージ基準
 
 - CI 緑
-- 最低 1 名のレビュー承認
+- メンテナーの確認
 - コンフリクトなし
 - PR テンプレートのチェックリストを全てクリア
 

@@ -28,6 +28,7 @@ Pointers only. The source of truth for each topic is the file named next to it.
 
 ## Rules of thumb
 
+- After changing app code, check the screens and unit tests with the `verify` skill before committing or reporting completion.
 - The official Android guidance and Now in Android take priority over house rules.
 - UI state is a single `sealed interface UiState` per screen; ViewModels expose `StateFlow`.
 - Strings go in `res/values/strings.xml` plus `res/values-en/strings.xml`; no hard-coded text.

@@ -68,3 +68,6 @@ secrets.properties
 *.pem
 *.p12
 *.key
+
+# Kotlin compiler session files
+.kotlin/

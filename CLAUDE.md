@@ -21,13 +21,11 @@ Pointers only. The source of truth for each topic is the file named next to it.
 
 ## Tests
 
-- Use hand-written fakes, not MockK/Mockito. Shared fakes and `MainDispatcherRule` live in `:core:testing`; module-local fakes stay in that module's `src/test/`.
-- Follow the AAA comment convention (`// Arrange:` / `// Act:` / `// Assert:`, each saying what is set up, run and checked). See `feature/favorite/src/test/` for examples.
-- Change a ViewModel or a data-layer class together with its tests.
-- Turbine is available for Flow assertions; coroutine tests use `kotlinx-coroutines-test`.
+- Conventions: `.claude/rules/testing.md`
 
 ## Rules of thumb
 
+- After changing app code, check the screens and unit tests with the `verify` skill before committing or reporting completion.
 - The official Android guidance and Now in Android take priority over house rules.
 - UI state is a single `sealed interface UiState` per screen; ViewModels expose `StateFlow`.
 - Strings go in `res/values/strings.xml` plus `res/values-en/strings.xml`; no hard-coded text.

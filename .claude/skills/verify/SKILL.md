@@ -24,11 +24,21 @@ APP=com.example.githubfinder
   | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n "$AVD" -d pixel_9 \
       -k "system-images;android-35;google_apis;arm64-v8a"
 
-adb -s "$SERIAL" get-state >/dev/null 2>&1 || nohup "$ANDROID_HOME/emulator/emulator" \
-  -avd "$AVD" -port "${SERIAL#emulator-}" -no-window -no-audio -no-snapshot >/dev/null 2>&1 &
-adb -s "$SERIAL" wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 1; done'
+if ! adb -s "$SERIAL" get-state >/dev/null 2>&1; then
+  nohup "$ANDROID_HOME/emulator/emulator" -avd "$AVD" -port "${SERIAL#emulator-}" \
+    -no-window -no-audio -no-snapshot </dev/null >/dev/null 2>&1 &
+fi
+for _ in $(seq 60); do
+  [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+  sleep 2
+done
+adb -s "$SERIAL" emu avd name
 ```
 
+`GitHubFinder_Verify` と出たら、次へ進む。
+
+- **別の名前が出た**: ほかのエミュレータが同じポートを使っている。そのまま進めるとそちらのアプリのデータを消すため、`SERIAL` を空いている偶数のポート（`emulator-5582` など）に変えてやり直す。
+- **エラーになった**: 起動できていない。`avdmanager` がシステムイメージを見つけられないときは、`sdkmanager "system-images;android-35;google_apis;arm64-v8a"` で入れるよう、ユーザーに頼む。
 - **専用エミュレータだけを使う**: ほかのエミュレータや実機には、別のアプリやデータが入っていることがある。複数の端末がつながっていても取り違えないように、`adb` には必ず `-s "$SERIAL"` を付ける。
 - 画面を見ながら確かめるときは `-no-window` を外す。
 

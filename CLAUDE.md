@@ -21,10 +21,7 @@ Pointers only. The source of truth for each topic is the file named next to it.
 
 ## Tests
 
-- Use hand-written fakes, not MockK/Mockito. Shared fakes and `MainDispatcherRule` live in `:core:testing`; module-local fakes stay in that module's `src/test/`.
-- Follow the AAA comment convention (`// Arrange:` / `// Act:` / `// Assert:`, each saying what is set up, run and checked). See `feature/favorite/src/test/` for examples.
-- Change a ViewModel or a data-layer class together with its tests.
-- Turbine is available for Flow assertions; coroutine tests use `kotlinx-coroutines-test`.
+- Conventions: `.claude/rules/testing.md`
 
 ## Rules of thumb
 
